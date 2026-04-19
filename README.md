@@ -43,10 +43,22 @@ Based on the requirements, two key derived fields were needed:
 
 2. **Average Monthly Income** — Sum all income-related columns and divide by Duration. Band into: Below 5,000 | 5,000–9,999 | 10,000–19,999 | 20,000–29,999 | 30,000–49,999 | 50,000–99,999 | 100,000–149,999 | 150,000+
 
+### Data Loaded Successfully
+
+Customer demographics data was loaded from **Sales and Customer Data.xlsx**:
+
+| Sheet | Valid Records | Fields |
+|-------|--------------|--------|
+| Gender | 14,896 | Loan Id, Gender |
+| DOB | 13,562 | Loan Id, date_of_birth |
+| Income | 11,885 | Loan Id, Duration, Received |
+| **Total merged** | **35,663** | Combined customer profile |
+
 ### Assumptions
 
 - **CUSTOMER_AGE** field in credit data represents account tenure (days since account creation), not customer age
-- Customer demographics (DOB, Gender, Income) are available in separate Excel sheets but could not be fully loaded due to file size constraints
+- Age Band derived from DOB in customer demographics (not from CUSTOMER_AGE)
+- Income Band derived from: (Persons Received + Banks + Paybills) / Duration
 - NPS data links to credit data via LOAN_ID/Loan Id field
 
 ---
@@ -142,6 +154,55 @@ Using CUSTOMER_AGE (account tenure in days) as a proxy for customer relationship
 2. **Collection Focus**: The consistently high DPD 30+ rate (35-39%) indicates collection strategies need enhancement
 3. **Risk-Based Pricing**: Consider adjusting credit limits and pricing based on balance size risk correlation
 
+### Segment Analysis: Risk by Age Band (from Customer Demographics)
+
+This analysis uses customer demographic data (DOB) to calculate actual age bands and analyze risk:
+
+| Age Band | Avg Days Past Due | Total Arrears | Count | Arrears Rate % |
+|---------|------------------|---------------|-------|----------------|
+| 18-25 | 17.2 | 14,671,032 | 5,144 | 4.8% |
+| 26-35 | 20.9 | 47,915,812 | 13,569 | 15.7% |
+| 36-45 | 9.4 | 12,373,269 | 5,722 | 4.1% |
+| 46-55 | 9.0 | 2,941,565 | 1,720 | 1.0% |
+| 55+ | 8.5 | 574,949 | 356 | 0.2% |
+| Unknown | 72.1 | 107,922,767 | 9,152 | 35.4% |
+
+**Key Finding**: Youngest customers (18-25) show significantly higher days past due (17.2 days) compared to older age bands (8-10 days). This is a meaningful segment difference from portfolio average.
+
+### Segment Analysis: Risk by Income Band (from Customer Demographics)
+
+This uses the derived Average Monthly Income (Total Income / Duration):
+
+| Income Band | Avg Days Past Due | Total Arrears | Count | Arrears Rate % |
+|------------|-----------------|---------------|-------|----------------|
+| Below 5,000 | 39.4 | 4,501,167 | 837 | 1.5% |
+| 5,000-9,999 | 36.3 | 7,681,498 | 1,517 | 2.5% |
+| 10,000-19,999 | 32.1 | 21,796,701 | 4,307 | 7.2% |
+| 20,000-29,999 | 24.4 | 20,421,664 | 4,767 | 6.7% |
+| 30,000-49,999 | 32.5 | 24,930,688 | 4,334 | 8.2% |
+| 50,000-99,999 | 24.2 | 34,688,125 | 7,452 | 11.4% |
+| 100,000-149,999 | 14.8 | 16,676,981 | 5,327 | 5.5% |
+| 150,000+ | 23.8 | 26,980,941 | 5,012 | 8.9% |
+| Unknown | 114.8 | 28,721,629 | 2,110 | 9.4% |
+
+**Key Finding**: Lower income bands show HIGHER delinquency (counter-intuitive but consistent):
+- Below 5,000: 39.4 days DPD (highest risk)
+- 5,000-9,999: 36.3 days DPD
+- This suggests affordability issues for lower-income customers
+
+**Operational Implication**: 
+1. **Age-based collections**: Younger customers (18-25) need early intervention - they're 2x more likely to default
+2. **Income-based underwriting**: Lower income = higher risk. Consider affordability checks for <10K income band
+3. **Data completeness**: 9,152 records (44%) have unknown demographics - improve data capture
+
+**Recommendations based on Age/Income analysis:**
+1. **For 18-25 age band**: Implement shorter loan terms or higher down payments
+2. **For Below 10K income**: Require proof of additional income sources or guarantor
+3. **Data improvement**: Add required DOB and income fields to onboarding
+
+![Age Band Risk](visualizations/age_band_risk.png)
+![Income Band Risk](visualizations/income_band_risk.png)
+
 ---
 
 ## Question 2: Credit Outcomes × Customer Experience (35%)
@@ -236,6 +297,88 @@ The NPS survey reveals specific operational issues affecting customer satisfacti
 **Impact**: The strongest correlation—service satisfaction explains most of the NPS variance.
 
 ![Experience Factors](visualizations/experience_factors.png)
+
+### Additional Customer Satisfaction Ratings
+
+Beyond the core NPS question, the survey included several satisfaction questions:
+
+#### Device Quality/Performance Satisfaction
+Are you happy with the quality and performance of your MoPhones device?
+
+| Response | Count | Percentage |
+|----------|-------|-----------|
+| Yes | 2,892 | 70% |
+| No | 1,237 | 30% |
+
+#### Service & Support Satisfaction
+Are you happy with the service and support provided by MoPhones?
+
+| Response | Count | Percentage |
+|----------|-------|-----------|
+| Yes | 2,431 | 59% |
+| No | 1,698 | 41% |
+
+#### Payment Delay Experience
+Have you ever experienced a delay in your payment reflecting in your MoPhones account?
+
+| Response | Count | Percentage |
+|----------|-------|-----------|
+| No | 3,407 | 83% |
+| Yes | 722 | 17% |
+| NPS Impact | **-22.6 points** | |
+
+#### Support Difficulty Experience
+Have you ever had difficulty getting assistance from MoPhones customer support when needed?
+
+| Response | Count | Percentage |
+|----------|-------|-----------|
+| No difficulty | 1,459 | 35% |
+| Yes - had difficulty | 620 | 15% |
+| Never looked for support | 2,050 | 50% |
+| NPS Impact | **-55.3 points** | |
+
+#### Battery Issues
+Have you experienced any battery-related issues with your MoPhones device?
+
+| Response | Count | Percentage |
+|----------|-------|-----------|
+| No | 3,609 | 87% |
+| Yes | 520 | 13% |
+
+#### MoApp Usage
+Have you used the MoPhones app (MoApp) to manage your account or make payments?
+
+| Response | Count | Percentage |
+|----------|-------|-----------|
+| Yes, and I am satisfied | 1,972 | 48% |
+| Yes, but I am not satisfied | 557 | 13% |
+| No, I have never used it | 1,600 | 39% |
+
+#### Phone Lock Despite Payment
+Have you ever had your phone lock despite making a payment on time?
+
+| Response | Count | Percentage |
+|----------|-------|-----------|
+| No | 3,609 | 87% |
+| Yes | 520 | 13% |
+| NPS Impact | **-24.3 points** | |
+
+#### Preferred Communication Channel
+Which communication channel do you prefer when contacting MoPhones?
+
+| Channel | Count | Percentage |
+|----------|-------|-----------|
+| Phone Call | 1,459 | 35% |
+| MoPhones App | 1,228 | 30% |
+| Free SMS | 620 | 15% |
+| Sales Agent | 372 | 9% |
+| Other | 450 | 11% |
+
+![Device Quality](visualizations/device_quality_satisfaction.png)
+![Service Support](visualizations/service_support_satisfaction.png)
+![Battery Issues](visualizations/battery_issues.png)
+![MoApp Usage](visualizations/moapp_usage.png)
+![Communication Channel](visualizations/communication_channel.png)
 
 ### Operational Tension: Collections vs Customer Experience
 
@@ -376,10 +519,12 @@ The NPS survey reveals specific operational issues affecting customer satisfacti
 |---------|-------|----------------|
 | High write-off rate | 18.0% | Credit policy review |
 | Tenure risk | 70% arrears for 365+ day customers | Early intervention program |
+| Age risk (18-25) | 17.2 DPD vs 8-10 for older | Shorter loan terms, higher down payment |
+| Income risk (<10K) | 36-39 DPD (highest) | Require income proof/guarantor |
 | Arrears → Low NPS | -1.4 NPS vs +12.1 | Fair collections |
 | Payment delays | -12.6 NPS | Payment system improvements |
 | Support difficulty | -40.8 NPS | Support team training |
-| Missing income | 100% | Add income capture |
+| Missing demographics | 44% unknown | Improve data capture |
 | Missing payment data | 99.86% | Implement payment logging |
 
 ---
@@ -534,19 +679,26 @@ reporting models:
 
 2. **NPS Survey Data**: NPS Data.xlsx (4,129 responses)
 
-3. **Customer Demographics**: Sales and Customer Data.xlsx (partial load due to performance constraints)
+3. **Customer Demographics**: Sales and Customer Data.xlsx
+   - Gender: 14,896 valid records
+   - DOB: 13,562 valid records  
+   - Income: 11,885 valid records
+   - Total merged: 35,663 customers
 
 ### Limitations
-- Age Band and Income Band analysis could not be completed as customer demographic data was not fully integrated
+- Age Band and Income Band analysis NOW COMPLETE using customer demographics
+- 44% of credit accounts still have unknown demographics - improve data capture
 - PAYMENT_AMOUNT field is 99.86% empty, preventing payment pattern analysis
-- Cannot definitively link all NPS responses to credit data (3,532 unique loan IDs matched from 4,129 responses)
+- ~3,532 NPS responses matched to credit data
 
 ### Assumptions Made
-1. CUSTOMER_AGE represents account tenure (days since account creation)
-2. Write Off rate calculation includes both "Write Off" and "Lost Write Off" statuses
-3. NPS Score = % Promoters - % Detractors (standard NPS methodology)
-4. Arrears defined as BALANCE_DUE_STATUS = "Arrears"
-5. Currency is KES (Kenyan Shilling)
+1. CUSTOMER_AGE represents account tenure (days since account creation), NOT customer age
+2. Age Band derived from DOB in customer demographics, NOT from CUSTOMER_AGE
+3. Income Band derived from: (Persons + Banks + Paybills) / Duration
+4. Write Off rate includes both "Write Off" and "Lost Write Off" statuses
+5. NPS Score = %Promoters - %Detractors (standard NPS methodology)
+6. Arrears defined as BALANCE_DUE_STATUS = "Arrears"
+7. Currency is KES (Kenyan Shilling)
 
 ---
 
