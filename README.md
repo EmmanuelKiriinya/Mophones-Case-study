@@ -75,7 +75,7 @@ I have selected **5 key metrics** to track credit portfolio performance over tim
 | Sep 2025 | 16,864 | KES 546.7M | 18.3% | 39.0% | 57.3% | 46.6% |
 | Dec 2025 | 20,742 | KES 668.5M | 18.0% | 38.0% | 56.0% | 45.5% |
 
-![Portfolio Trends](portfolio_trends.png)
+![Portfolio Trends](visualizations/portfolio_trends.png)
 
 ### Key Observations
 
@@ -96,7 +96,7 @@ Using CUSTOMER_AGE (account tenure in days) as a proxy for customer relationship
 | 271-365 days | 101.9 days | 96.0 days | Stable - elevated |
 | 365+ days | 178.5 days | 244.9 days | **Deteriorating** |
 
-![Tenure Risk Analysis](tenure_risk.png)
+![Tenure Risk Analysis](visualizations/tenure_risk.png)
 
 **Finding**: Long-tenured accounts (365+ days) show significantly worse Days Past Due metrics, with average DPD increasing from 178 to 245 days. This is counterintuitive—longer customers should be more reliable. This suggests either:
 - Early cohorts were underwritten with looser credit standards
@@ -196,7 +196,7 @@ Using CUSTOMER_AGE (account tenure in days) as a proxy for customer relationship
 
 **Key Finding**: Customers with arrears score 0.79 NPS points lower than those without. The NPS score difference is dramatic: +11.72 vs. -1.37.
 
-![NPS Analysis](nps_analysis.png)
+![NPS Analysis](visualizations/nps_analysis.png)
 
 ### Customer Experience Pain Points
 
@@ -235,7 +235,7 @@ The NPS survey reveals specific operational issues affecting customer satisfacti
 
 **Impact**: The strongest correlation—service satisfaction explains most of the NPS variance.
 
-![Experience Factors](experience_factors.png)
+![Experience Factors](visualizations/experience_factors.png)
 
 ### Operational Tension: Collections vs Customer Experience
 
@@ -307,7 +307,7 @@ The NPS survey reveals specific operational issues affecting customer satisfacti
 - Write Off rate appears to include "Lost Write Off" which may need separate tracking
 - Some account statuses like "Demo" appear in data (likely test records)
 
-![Account Status Distribution](account_status.png)
+![Account Status Distribution](visualizations/account_status.png)
 
 ### Recommendations for Data Improvement
 
@@ -550,5 +550,3 @@ reporting models:
 
 ---
 
-*Report generated from MoPhones Case Study Data Analysis*
-*Analysis performed using Python (pandas, numpy) on credit portfolio snapshots and NPS survey data*
